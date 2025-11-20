@@ -1,0 +1,73 @@
+name: Build Theia IDE ARM Browser Edition
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Note: GitHub Actions doesn't have ARM runners by default
+    # This uses ubuntu-latest with ARM64 Node.js cross-compilation
+    # For true ARM compilation, you'll need a self-hosted ARM runner or use Docker with QEMU
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout Theia repository
+      uses: actions/checkout@v4
+      with:
+        repository: eclipse-theia/theia
+        ref: master
+        path: theia-source
+
+    - name: Checkout Harbor repository
+      uses: actions/checkout@v4
+
+    - name: Set up Node.js for ARM64
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        architecture: 'arm64'
+
+    - name: Install dependencies
+      run: |
+        npm install -g yarn
+
+    - name: Build Theia browser edition
+      working-directory: theia-source
+      run: |
+        yarn install --frozen-lockfile
+        yarn browser build
+
+    - name: Package compiled files
+      run: |
+        cd theia-source
+        tar -czf ../theia-browser-arm64.tar.gz .
+        cd ..
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: theia-browser-arm64
+        path: theia-browser-arm64.tar.gz
+        retention-days: 7
+
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+      with:
+        files: |
+          theia-browser-arm64.tar.gz
+        tag_name: theia-arm64-browser-${{ github.sha }}
+        name: Theia IDE ARM64 Browser Edition
+        body: |
+          Pre-compiled Theia IDE browser edition for ARM64 architecture.
+          
+          ## Usage
+          1. Extract the archive: `tar -xzf theia-browser-arm64.tar.gz`
+          2. Navigate to the extracted directory
+          3. Install dependencies: `yarn install` (if needed)
+          4. Run Theia: `yarn browser start`
+          5. Open http://localhost:3000 in your browser
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

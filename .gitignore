@@ -1,0 +1,35 @@
+# VSCodium build artifacts
+codium/vscode*
+codium/VS*/*
+codium/VSCode*
+codium/VSCodium*
+codium/assets/
+codium/sourcemaps/
+codium/dev/build.env
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+
+# Temporary files
+*.tmp
+*.temp
+
+# Vite
+node_modules/
+dist/
+.vite/
+out/
+*.vsix
+
