@@ -7,9 +7,6 @@ on:
 
 jobs:
   build:
-    # Note: GitHub Actions doesn't have ARM runners by default
-    # This uses ubuntu-latest with ARM64 Node.js cross-compilation
-    # For true ARM compilation, you'll need a self-hosted ARM runner or use Docker with QEMU
     runs-on: ubuntu-latest
     
     steps:
@@ -23,27 +20,28 @@ jobs:
     - name: Checkout Harbor repository
       uses: actions/checkout@v4
 
-    - name: Set up Node.js for ARM64
+    - name: Set up Node.js
       uses: actions/setup-node@v4
       with:
         node-version: '20'
-        architecture: 'arm64'
 
     - name: Install dependencies
       run: |
         npm install -g yarn
 
-    - name: Build Theia browser edition
+    - name: Build Theia browser example
       working-directory: theia-source
       run: |
         yarn install --frozen-lockfile
-        yarn browser build
+        cd examples/browser-app
+        yarn install --frozen-lockfile
+        yarn rebuild:browser
 
     - name: Package compiled files
       run: |
-        cd theia-source
-        tar -czf ../theia-browser-arm64.tar.gz .
-        cd ..
+        cd theia-source/examples/browser-app
+        tar -czf ../../../theia-browser-arm64.tar.gz .
+        cd ../../..
 
     - name: Upload artifact
       uses: actions/upload-artifact@v4
